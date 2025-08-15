@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Projects - My Portfolio{% endblock %}
+
+{% block content %}
+<section class="projects-hero beautiful-projects-section" data-aos="fade-up">
+    <div class="projects-content">
+        <h1>My Projects</h1>
+        <p class="lead">Showcasing my latest work and achievements</p>
+    </div>
+</section>
+
+<section class="projects-grid beautiful-projects-grid">
+    {% for project in projects %}
+    <div class="project-card beautiful-project-card" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+        <div class="project-card-inner">
+            <div class="project-image-container beautiful-project-image-container">
+                {% for image in project.images %}
+                <img src="{{ url_for('static', filename=image) }}" alt="{{ project.title }}" class="project-image beautiful-project-image">
+                {% endfor %}
+            </div>
+            <div class="project-content beautiful-project-content">
+                <h3 class="project-title">{{ project.title }}</h3>
+                <p class="project-description">{{ project.description }}</p>
+                <div class="project-links beautiful-project-links">
+                    <a href="{{ project.link }}" target="_blank" class="project-link beautiful-project-link">
+                        <i class="fas fa-external-link-alt"></i> Live
+                    </a>
+                </div>
+                <div class="project-tech beautiful-project-tech">
+                    {% for tech in project.technologies %}
+                    <span class="tech-tag beautiful-tech-tag">{{ tech }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<section class="cta beautiful-cta-section" data-aos="fade-up">
+    <div class="cta-content">
+        <h2>Have a Project in Mind?</h2>
+        <p>Let's discuss how we can work together to bring your ideas to life.</p>
+        <a href="#" class="btn primary-btn" id="open-chatbot-btn">Start a Conversation</a>
+    </div>
+</section>
+
+<!-- Chatbot Widget -->
+<div id="chatbot-widget" class="chatbot-widget">
+    <div class="chatbot-header">
+        <span><i class="fas fa-robot"></i> Probot</span>
+        <button class="chatbot-close" id="close-chatbot-btn" title="Close"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="chatbot-messages" id="chatbot-messages">
+        <div class="chatbot-message bot">Hi! 👋 How can I help you with your project ideas or queries?</div>
+    </div>
+    <form class="chatbot-input-area" id="chatbot-form" autocomplete="off">
+        <input type="text" id="chatbot-input" placeholder="Type your message..." required />
+        <button type="submit"><i class="fas fa-paper-plane"></i></button>
+    </form>
+</div>
+
+<script>
+// Show chatbot when CTA is clicked
+function openChatbot() {
+    document.getElementById('chatbot-widget').style.display = 'flex';
+    setTimeout(() => {
+        document.getElementById('chatbot-input').focus();
+    }, 200);
+}
+document.getElementById('open-chatbot-btn').onclick = function(e) {
+    e.preventDefault();
+    openChatbot();
+};
+// Close chatbot
+const closeBtn = document.getElementById('close-chatbot-btn');
+closeBtn.onclick = function() {
+    document.getElementById('chatbot-widget').style.display = 'none';
+};
+// Chatbot message handling (smart FAQ/keyword-based bot)
+function getBotReply(message) {
+    const msg = message.toLowerCase();
+    if (msg.includes('hello') || msg.includes('hi')) {
+        return "Hello! How can I help you with your project or idea today?";
+    }
+    if (msg.includes('portfolio')) {
+        return "This portfolio showcases my projects, skills, and experience. Feel free to ask about any project!";
+    }
+    if (msg.includes('project') && msg.includes('idea')) {
+        return "I'd love to hear your project idea! Please describe it, and I can suggest how to proceed.";
+    }
+    if (msg.includes('contact') || msg.includes('email')) {
+        return "You can contact me at justinsaji2412@gmail.com or use the contact form on the site.";
+    }
+    if (msg.includes('technology') || msg.includes('tech stack')) {
+        return "I work with technologies like Python, Flask, JavaScript, MySQL, and more. Ask about any specific tech!";
+    }
+    if (msg.includes('how') && msg.includes('start')) {
+        return "To start a project, just share your idea or requirements, and I'll guide you through the next steps.";
+    }
+    if (msg.includes('price') || msg.includes('cost')) {
+        return "Project costs depend on complexity and requirements. Please share details for a more accurate estimate.";
+    }
+    // Add more Q&A as needed
+    return "I'm sorry, I didn't understand that. Could you please rephrase or ask about a project, technology, or idea?";
+}
+
+document.getElementById('chatbot-form').onsubmit = function(e) {
+    e.preventDefault();
+    const input = document.getElementById('chatbot-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    const messages = document.getElementById('chatbot-messages');
+    messages.innerHTML += `<div class='chatbot-message user'>${msg}</div>`;
+    setTimeout(() => {
+        const reply = getBotReply(msg);
+        messages.innerHTML += `<div class='chatbot-message bot'>${reply}</div>`;
+        messages.scrollTop = messages.scrollHeight;
+    }, 600);
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+};
+</script>
+{% endblock %}
